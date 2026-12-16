@@ -1,0 +1,157 @@
+@theme {
+  /* Mobile-first Breakpoints aligned with device matrix */
+  --breakpoint-xs: 26.9375rem; /* 431px - Large mobile */
+  --breakpoint-sm: 40rem;     /* 640px - Tablet start */
+  --breakpoint-md: 48rem;     /* 768px - Tablet mid */
+  --breakpoint-lg: 64rem;     /* 1024px - Laptop */
+  --breakpoint-xl: 90rem;     /* 1440px - Desktop */
+  --breakpoint-2xl: 120rem;   /* 1920px - Large / Ultrawide */
+
+  /* Visual Identity Palette */
+  --color-charcoal-950: #0b0b0d;
+  --color-charcoal-900: #121216;
+  --color-charcoal-850: #17171c;
+  --color-charcoal-800: #1e1e25;
+
+  --color-ivory-50: #faf7f0;
+  --color-ivory-100: #f3efe6;
+  --color-ivory-300: #bdb6a7;
+  --color-ivory-500: #8a8376;
+
+  --color-crimson-400: #cf3a49;
+  --color-crimson-500: #b22232;
+  --color-crimson-600: #9e1b28;
+  --color-crimson-950: #2b0a0e;
+
+  --color-rule: rgba(243, 239, 230, 0.14);
+  --color-rule-strong: rgba(243, 239, 230, 0.28);
+
+  /* Editorial Typography */
+  --font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Fluid Type Scale Helpers */
+  --text-masthead: clamp(2.125rem, 8.2vw, 5.75rem);
+  --text-section-title: clamp(1.75rem, 4.2vw, 3.25rem);
+  --text-subhead: clamp(1.125rem, 2vw, 1.5rem);
+}
+
+@layer base {
+  html {
+    background-color: var(--color-charcoal-950);
+    color: var(--color-ivory-100);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.6;
+    scroll-behavior: smooth;
+    overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    margin: 0;
+    min-height: 100svh;
+    background-color: var(--color-charcoal-950);
+    color: var(--color-ivory-100);
+    overflow-x: clip;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background-color: var(--color-crimson-600);
+    color: var(--color-ivory-50);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-crimson-400);
+    outline-offset: 2px;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-serif);
+    color: var(--color-ivory-100);
+    margin: 0;
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+/* Subtle paper/film grain texture overlay */
+.editorial-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='1'/%3E%3C/svg%3E");
+  opacity: 0.035;
+}
+
+/* Hairline border utilities */
+.border-rule {
+  border-color: var(--color-rule);
+}
+
+.border-rule-strong {
+  border-color: var(--color-rule-strong);
+}
+
+/* Pointer-safe editorial link underline flourish */
+.editorial-link {
+  position: relative;
+  transition: color 180ms ease;
+}
+
+.editorial-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 6px;
+  height: 1px;
+  background-color: var(--color-crimson-400);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .editorial-link:hover {
+    color: var(--color-ivory-50);
+  }
+
+  .editorial-link:hover::after {
+    transform: scaleX(1);
+  }
+
+  .editorial-cta-primary:hover {
+    background-color: var(--color-crimson-500);
+  }
+
+  .editorial-cta-secondary:hover {
+    border-color: var(--color-ivory-300);
+    background-color: var(--color-charcoal-850);
+  }
+
+  .editorial-card:hover {
+    border-color: rgba(207, 58, 73, 0.55);
+    background-color: var(--color-charcoal-900);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .editorial-link,
+  .editorial-link::after {
+    transition: none;
+  }
+}
