@@ -92,7 +92,7 @@ export function ArchitecturalMonolith({ tier }: ArchitecturalMonolithProps) {
     const crimsonEdgeMat = new THREE.LineBasicMaterial({
       color: '#cf3a49',
       transparent: true,
-      opacity: isMobile ? 0.58 : 0.72,
+      opacity: isMobile ? 0.68 : 0.72,
     })
 
     const subtleEdgeMat = new THREE.LineBasicMaterial({
@@ -104,7 +104,7 @@ export function ArchitecturalMonolith({ tier }: ArchitecturalMonolithProps) {
     const crimsonSpineMat = new THREE.MeshStandardMaterial({
       color: '#9e1b28',
       emissive: '#cf3a49',
-      emissiveIntensity: isMobile ? 1.15 : 1.75,
+      emissiveIntensity: isMobile ? 1.55 : 1.75,
       metalness: 0.4,
       roughness: 0.25,
     })
@@ -155,9 +155,9 @@ export function ArchitecturalMonolith({ tier }: ArchitecturalMonolithProps) {
     const t = state.clock.elapsedTime
 
     if (rootGroupRef.current) {
-      const idleRotY = Math.sin(t * 0.42) * (isMobile ? 0.16 : 0.22)
+      const idleRotY = Math.sin(t * 0.42) * 0.22
       const idleRotX = Math.cos(t * 0.31) * 0.06
-      const idleY = Math.sin(t * 0.65) * (isMobile ? 0.045 : 0.07)
+      const idleY = Math.sin(t * 0.65) * (isMobile ? 0.055 : 0.07)
 
       const pointerScale = isDesktop ? 0.34 : isTablet ? 0.12 : 0
       const targetRotY = idleRotY + state.pointer.x * pointerScale
@@ -195,8 +195,11 @@ export function ArchitecturalMonolith({ tier }: ArchitecturalMonolithProps) {
   })
 
   return (
-    <group position={[0, 0.06, 0]} scale={isMobile ? 0.86 : 0.96}>
-      <group ref={rootGroupRef} rotation={[0.08, -0.32, 0.02]}>
+    <group position={[0, 0.06, 0]} scale={isMobile ? 0.94 : 0.96}>
+      <group
+        ref={rootGroupRef}
+        rotation={isMobile ? [0.1, -0.4, 0.02] : [0.08, -0.32, 0.02]}
+      >
         {/* Sculptural Core Obsidian Monolith */}
         <mesh
           geometry={resources.coreGeo}
@@ -216,57 +219,51 @@ export function ArchitecturalMonolith({ tier }: ArchitecturalMonolithProps) {
           material={resources.crimsonSpineMat}
         />
 
-        {/* Secondary Layered Wing (Desktop & Tablet) */}
-        {!isMobile ? (
-          <group
-            ref={rightWingRef}
-            position={[0.64, 0.04, -0.26]}
-            rotation={[0.05, -0.44, -0.04]}
-          >
-            <mesh
-              geometry={resources.wingGeo}
-              material={resources.obsidianWingMat}
-              castShadow={isDesktop}
-              receiveShadow={isDesktop}
-            />
-            <lineSegments
-              geometry={resources.wingEdgesGeo}
-              material={resources.crimsonEdgeMat}
-            />
-          </group>
-        ) : null}
+        {/* Secondary Layered Wing */}
+        <group
+          ref={rightWingRef}
+          position={[0.64, 0.04, -0.26]}
+          rotation={[0.05, -0.44, -0.04]}
+        >
+          <mesh
+            geometry={resources.wingGeo}
+            material={resources.obsidianWingMat}
+            castShadow={isDesktop}
+            receiveShadow={isDesktop}
+          />
+          <lineSegments
+            geometry={resources.wingEdgesGeo}
+            material={resources.crimsonEdgeMat}
+          />
+        </group>
 
-        {/* Opposite Counter-Folded Wing (Desktop Full Composition) */}
-        {isDesktop ? (
-          <group
-            ref={leftWingRef}
-            position={[-0.68, -0.06, 0.2]}
-            rotation={[-0.04, 0.42, 0.05]}
-          >
-            <mesh
-              geometry={resources.wingGeo}
-              material={resources.obsidianWingMat}
-              castShadow
-              receiveShadow
-            />
-            <lineSegments
-              geometry={resources.wingEdgesGeo}
-              material={resources.subtleEdgeMat}
-            />
-          </group>
-        ) : null}
+        {/* Opposite Counter-Folded Wing */}
+        <group
+          ref={leftWingRef}
+          position={[-0.68, -0.06, 0.2]}
+          rotation={[-0.04, 0.42, 0.05]}
+        >
+          <mesh
+            geometry={resources.wingGeo}
+            material={resources.obsidianWingMat}
+            castShadow={isDesktop}
+            receiveShadow={isDesktop}
+          />
+          <lineSegments
+            geometry={resources.wingEdgesGeo}
+            material={resources.subtleEdgeMat}
+          />
+        </group>
       </group>
 
-      {/* Architectural Orbital Datum Ring (Desktop & Tablet) */}
-      {!isMobile ? (
-        <mesh
-          ref={datumRingRef}
-          position={[0, -0.05, -0.2]}
-          rotation={[1.28, 0.24, 0]}
-          geometry={resources.datumRingGeo}
-          material={resources.datumRingMat}
-        />
-      ) : null}
+      {/* Architectural Orbital Datum Ring */}
+      <mesh
+        ref={datumRingRef}
+        position={[0, -0.05, -0.2]}
+        rotation={[1.28, 0.24, 0]}
+        geometry={resources.datumRingGeo}
+        material={resources.datumRingMat}
+      />
 
       {/* Grounded Architectural Shadow Plane (Desktop) */}
       {isDesktop ? (

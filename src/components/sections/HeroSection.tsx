@@ -132,7 +132,7 @@ export function HeroSection({ name, editionLabel }: HeroSectionProps) {
               <div
                 ref={stageRef}
                 aria-label="Interactive 3D architectural monolith centerpiece"
-                className="relative flex aspect-[4/3] min-h-[260px] w-full flex-col overflow-hidden border border-[var(--color-rule-strong)] bg-charcoal-900/70 sm:aspect-[16/11] md:aspect-auto md:h-full md:min-h-[380px] lg:min-h-[470px] xl:min-h-[530px]"
+                className="relative flex aspect-square min-h-[320px] w-full flex-col overflow-hidden border border-[var(--color-rule-strong)] bg-charcoal-900/70 xs:min-h-[350px] sm:aspect-[5/4] sm:min-h-[380px] md:aspect-auto md:h-full md:min-h-[380px] lg:min-h-[470px] xl:min-h-[530px]"
               >
                 {/* Architectural Corner Registration Marks */}
                 <span
