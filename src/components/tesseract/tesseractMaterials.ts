@@ -41,7 +41,7 @@ export function createTesseractMaterials(
   const strutMat = new THREE.MeshStandardMaterial({
     color: '#282a34',
     emissive: '#140507',
-    emissiveIntensity: 0.22,
+    emissiveIntensity: isMobile ? 0.3 : 0.22,
     metalness: 0.9,
     roughness: 0.22,
     flatShading: true,
@@ -50,7 +50,7 @@ export function createTesseractMaterials(
   const vertexMat = new THREE.MeshStandardMaterial({
     color: '#343642',
     emissive: '#22080b',
-    emissiveIntensity: 0.28,
+    emissiveIntensity: isMobile ? 0.36 : 0.28,
     metalness: 0.92,
     roughness: 0.18,
     flatShading: true,
@@ -88,13 +88,13 @@ export function createTesseractMaterials(
   const outerEdgeMat = new THREE.LineBasicMaterial({
     color: '#f3efe6',
     transparent: true,
-    opacity: 0.16,
+    opacity: isMobile ? 0.24 : 0.16,
   })
 
   const crimsonEdgeMat = new THREE.LineBasicMaterial({
     color: '#cf3a49',
     transparent: true,
-    opacity: isMobile ? 0.42 : 0.56,
+    opacity: 0.56,
   })
 
   const ivoryEdgeMat = new THREE.LineBasicMaterial({
@@ -106,7 +106,7 @@ export function createTesseractMaterials(
   const pathwayIdleMat = new THREE.LineBasicMaterial({
     color: '#cf3a49',
     transparent: true,
-    opacity: 0.2,
+    opacity: isMobile ? 0.32 : 0.22,
   })
 
   const pathwayActiveMat = new THREE.LineBasicMaterial({

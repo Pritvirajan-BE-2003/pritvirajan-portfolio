@@ -1,10 +1,12 @@
 import { useFrame } from '@react-three/fiber'
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, type RefObject } from 'react'
 import * as THREE from 'three'
+import type { Touch3DGestureState } from '../../hooks/useTouch3DGestures'
 import type { SceneTier } from '../../hooks/useSceneTier'
 
 interface ArchitecturalMonolithProps {
   readonly tier: Exclude<SceneTier, 'static'>
+  readonly gestureRef?: RefObject<Touch3DGestureState>
 }
 
 function createCoreMonolithGeometry(bevelSegments: number): THREE.ExtrudeGeometry {
@@ -56,7 +58,10 @@ function createWingGeometry(): THREE.ExtrudeGeometry {
   return geometry
 }
 
-export function ArchitecturalMonolith({ tier }: ArchitecturalMonolithProps) {
+export function ArchitecturalMonolith({
+  tier,
+  gestureRef,
+}: ArchitecturalMonolithProps) {
   const rootGroupRef = useRef<THREE.Group>(null)
   const leftWingRef = useRef<THREE.Group>(null)
   const rightWingRef = useRef<THREE.Group>(null)
@@ -160,8 +165,11 @@ export function ArchitecturalMonolith({ tier }: ArchitecturalMonolithProps) {
       const idleY = Math.sin(t * 0.65) * (isMobile ? 0.055 : 0.07)
 
       const pointerScale = isDesktop ? 0.34 : isTablet ? 0.12 : 0
-      const targetRotY = idleRotY + state.pointer.x * pointerScale
-      const targetRotX = idleRotX - state.pointer.y * (pointerScale * 0.55)
+      const gestureRotY = gestureRef?.current.rotY ?? 0
+      const gestureRotX = gestureRef?.current.rotX ?? 0
+      const targetRotY = idleRotY + state.pointer.x * pointerScale + gestureRotY
+      const targetRotX =
+        idleRotX - state.pointer.y * (pointerScale * 0.55) + gestureRotX
 
       const damping = 1 - Math.exp(-4.2 * clampedDelta)
       rootGroupRef.current.rotation.y = THREE.MathUtils.lerp(

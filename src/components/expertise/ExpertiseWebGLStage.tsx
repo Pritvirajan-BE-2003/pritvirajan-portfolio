@@ -40,7 +40,7 @@ const DPR_BY_TIER: Record<
 > = {
   desktop: [1, 1.75],
   tablet: [1, 1.25],
-  mobile: 1,
+  mobile: [1, 1.5],
 }
 
 export function ExpertiseWebGLStage({
@@ -101,7 +101,7 @@ export function ExpertiseWebGLStage({
         far: 45,
       }}
       gl={{
-        antialias: !isMobile,
+        antialias: true,
         alpha: false,
         toneMapping: THREE.ACESFilmicToneMapping,
         toneMappingExposure: 1.08,

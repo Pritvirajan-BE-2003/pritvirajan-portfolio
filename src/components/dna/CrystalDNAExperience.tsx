@@ -9,6 +9,7 @@ import {
 } from '../../data/crystalDNAData'
 import type { DNAScrollState } from '../../hooks/useCrystalDNAAnimation'
 import type { SceneTier } from '../../hooks/useSceneTier'
+import { useTouch3DGestures } from '../../hooks/useTouch3DGestures'
 import { CrystalDNAEnvironment } from './CrystalDNAEnvironment'
 import { CrystalDNALighting } from './CrystalDNALighting'
 import { CrystalDNARungs } from './CrystalDNARungs'
@@ -57,6 +58,7 @@ export function DNASceneContent({
   onHoverNode,
   onSelectNode,
 }: DNASceneContentProps) {
+  const touchOrbitRef = useRef<THREE.Group>(null)
   const helixGroupRef = useRef<THREE.Group>(null)
   const targetLookAtRef = useRef(new THREE.Vector3(0, 0, 0))
   const desiredCamPosRef = useRef(new THREE.Vector3(0, 0, 7.35))
@@ -64,6 +66,19 @@ export function DNASceneContent({
 
   const materials = useMemo(() => createCrystalDNAMaterials(tier), [tier])
   const { invalidate, gl, size } = useThree()
+
+  const gestureRef = useTouch3DGestures(gl.domElement, {
+    minZoom: 0.68,
+    maxZoom: 1.42,
+    minRotX: -0.7,
+    maxRotX: 0.7,
+  })
+
+  const handleSelectRung = (node: CrystalDNANodeSpec) => {
+    const g = gestureRef.current
+    if (g.isDragging || performance.now() - g.lastDragEndTime < 180) return
+    onSelectNode(node)
+  }
 
   useEffect(() => {
     invalidate()
@@ -98,6 +113,21 @@ export function DNASceneContent({
       helixGroupRef.current.rotation.y += dt * 0.22
       helixGroupRef.current.position.y = Math.sin(t * 0.75) * 0.045
       currentHelixRotY = helixGroupRef.current.rotation.y
+    }
+
+    // Apply touch drag rotation smoothly in screen-aligned orbit wrapper
+    if (touchOrbitRef.current) {
+      const rotDamp = 1 - Math.exp(-8 * dt)
+      touchOrbitRef.current.rotation.y = THREE.MathUtils.lerp(
+        touchOrbitRef.current.rotation.y,
+        gestureRef.current.rotY,
+        rotDamp,
+      )
+      touchOrbitRef.current.rotation.x = THREE.MathUtils.lerp(
+        touchOrbitRef.current.rotation.x,
+        gestureRef.current.rotX,
+        rotDamp,
+      )
     }
 
     // 2. Camera framing: Pinned rung focus > Category focus > Scroll sequence
@@ -165,6 +195,7 @@ export function DNASceneContent({
       lookAtGoal.set(-localFocusY * sinTilt * 0.8, targetY * 0.88, 0)
     }
 
+    desiredPos.z *= gestureRef.current.zoomFactor
     state.camera.position.lerp(desiredPos, damp)
     targetLookAtRef.current.lerp(lookAtGoal, damp)
     state.camera.lookAt(targetLookAtRef.current)
@@ -175,18 +206,20 @@ export function DNASceneContent({
       <CrystalDNAEnvironment tier={tier} materials={materials} />
       <CrystalDNALighting tier={tier} />
 
-      <group rotation={[0, 0, tiltZ]}>
-        <group ref={helixGroupRef}>
-          <CrystalDNAStrand tier={tier} materials={materials} />
-          <CrystalDNARungs
-            nodes={CRYSTAL_DNA_NODES}
-            tier={tier}
-            materials={materials}
-            activeNodeId={activeNode ? activeNode.id : null}
-            activeCategoryId={activeCategoryId}
-            onHoverNode={onHoverNode}
-            onSelectNode={onSelectNode}
-          />
+      <group ref={touchOrbitRef}>
+        <group rotation={[0, 0, tiltZ]}>
+          <group ref={helixGroupRef}>
+            <CrystalDNAStrand tier={tier} materials={materials} />
+            <CrystalDNARungs
+              nodes={CRYSTAL_DNA_NODES}
+              tier={tier}
+              materials={materials}
+              activeNodeId={activeNode ? activeNode.id : null}
+              activeCategoryId={activeCategoryId}
+              onHoverNode={onHoverNode}
+              onSelectNode={handleSelectRung}
+            />
+          </group>
         </group>
       </group>
     </>

@@ -31,7 +31,6 @@ export function TesseractArchitecture({
   onSelectNode,
 }: TesseractArchitectureProps) {
   const isDesktop = tier === 'desktop'
-  const isMobile = tier === 'mobile'
 
   // Refs for Layer 02 (4D-to-3D Inner Lattice)
   const strutsMeshRef = useRef<THREE.InstancedMesh>(null)
@@ -176,14 +175,14 @@ export function TesseractArchitecture({
 
   // Precomputed corridor depth layers (Layer 03)
   const corridorLayers = useMemo(() => {
-    const count = isMobile ? 5 : isDesktop ? 9 : 7
+    const count = isDesktop ? 9 : 7
     return Array.from({ length: count }, (_, i) => {
       const t = i / (count - 1)
       const z = -0.4 - t * 6.8
       const s = 2.15 * Math.pow(0.84, i)
       return { z, s, key: i }
     })
-  }, [isDesktop, isMobile])
+  }, [isDesktop])
 
   // Outer frame 12 beam transforms (Layer 01)
   const outerBeams = useMemo(() => {

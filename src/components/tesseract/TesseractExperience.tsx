@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import type { TesseractTechNode } from '../../data/tesseractData'
 import type { SceneTier } from '../../hooks/useSceneTier'
+import { useTouch3DGestures } from '../../hooks/useTouch3DGestures'
 import { TesseractArchitecture } from './TesseractArchitecture'
 import { createTesseractMaterials } from './tesseractMaterials'
 
@@ -43,6 +44,19 @@ export function TesseractSceneContent({
   const materials = useMemo(() => createTesseractMaterials(tier), [tier])
   const { invalidate, gl, size } = useThree()
 
+  const gestureRef = useTouch3DGestures(gl.domElement, {
+    minZoom: 0.68,
+    maxZoom: 1.38,
+    minRotX: -0.75,
+    maxRotX: 0.75,
+  })
+
+  const handleSelectTesseractNode = (node: TesseractTechNode) => {
+    const g = gestureRef.current
+    if (g.isDragging || performance.now() - g.lastDragEndTime < 180) return
+    onSelectNode(node)
+  }
+
   useEffect(() => {
     invalidate()
     return () => {
@@ -65,12 +79,16 @@ export function TesseractSceneContent({
     const t = state.clock.elapsedTime
     const damp = 1 - Math.exp(-3.6 * dt)
 
-    // Slow, restrained spatial rotation of the outer lattice
+    // Slow, restrained spatial rotation of the outer lattice + touch drag
     if (latticeRootRef.current) {
       const targetRotY =
-        Math.sin(t * 0.14) * 0.16 + (isDesktop ? state.pointer.x * 0.1 : 0)
+        Math.sin(t * 0.14) * 0.16 +
+        (isDesktop ? state.pointer.x * 0.1 : 0) +
+        gestureRef.current.rotY
       const targetRotX =
-        Math.cos(t * 0.11) * 0.08 - (isDesktop ? state.pointer.y * 0.06 : 0)
+        Math.cos(t * 0.11) * 0.08 -
+        (isDesktop ? state.pointer.y * 0.06 : 0) +
+        gestureRef.current.rotX
 
       latticeRootRef.current.rotation.y = THREE.MathUtils.lerp(
         latticeRootRef.current.rotation.y,
@@ -126,6 +144,7 @@ export function TesseractSceneContent({
       lookAtGoal.set(0, 0, -0.5)
     }
 
+    desiredPos.z *= gestureRef.current.zoomFactor
     state.camera.position.lerp(desiredPos, damp)
     currentLookAtRef.current.lerp(lookAtGoal, damp)
     state.camera.lookAt(currentLookAtRef.current)
@@ -143,17 +162,17 @@ export function TesseractSceneContent({
       />
       <directionalLight
         position={[4.2, 5.0, 5.2]}
-        intensity={isMobile ? 1.8 : 2.25}
+        intensity={isMobile ? 2.1 : 2.25}
         color="#f3efe6"
       />
       <directionalLight
         position={[-4.5, 2.5, -3.5]}
-        intensity={isMobile ? 1.3 : 1.85}
+        intensity={isMobile ? 1.65 : 1.85}
         color="#c4cad6"
       />
       <directionalLight
         position={[3.2, -2.5, -3.8]}
-        intensity={isMobile ? 0.9 : 1.25}
+        intensity={isMobile ? 1.15 : 1.25}
         color="#cf3a49"
       />
       <pointLight
@@ -165,26 +184,24 @@ export function TesseractSceneContent({
         color="#cf3a49"
       />
 
-      {!isMobile ? (
-        <Environment resolution={128} frames={1}>
-          <Lightformer
-            form="rect"
-            intensity={2.6}
-            color="#f3efe6"
-            scale={[5, 1.2, 1]}
-            position={[4, 3.2, 3]}
-            target={[0, 0, 0]}
-          />
-          <Lightformer
-            form="rect"
-            intensity={2.1}
-            color="#cf3a49"
-            scale={[4.5, 1.0, 1]}
-            position={[-4, 2.0, 2.2]}
-            target={[0, 0, 0]}
-          />
-        </Environment>
-      ) : null}
+      <Environment resolution={isMobile ? 64 : 128} frames={1}>
+        <Lightformer
+          form="rect"
+          intensity={2.6}
+          color="#f3efe6"
+          scale={[5, 1.2, 1]}
+          position={[4, 3.2, 3]}
+          target={[0, 0, 0]}
+        />
+        <Lightformer
+          form="rect"
+          intensity={2.1}
+          color="#cf3a49"
+          scale={[4.5, 1.0, 1]}
+          position={[-4, 2.0, 2.2]}
+          target={[0, 0, 0]}
+        />
+      </Environment>
 
       <group ref={latticeRootRef}>
         <TesseractArchitecture
@@ -193,7 +210,7 @@ export function TesseractSceneContent({
           activeNodeId={activeNode ? activeNode.id : null}
           pinnedNodeId={pinnedNode ? pinnedNode.id : null}
           onHoverNode={onHoverNode}
-          onSelectNode={onSelectNode}
+          onSelectNode={handleSelectTesseractNode}
         />
       </group>
     </>

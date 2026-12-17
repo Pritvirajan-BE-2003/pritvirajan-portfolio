@@ -1,6 +1,10 @@
-import { Canvas, useThree } from '@react-three/fiber'
-import { useEffect } from 'react'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { useEffect, useRef, type RefObject } from 'react'
 import * as THREE from 'three'
+import {
+  useTouch3DGestures,
+  type Touch3DGestureState,
+} from '../../hooks/useTouch3DGestures'
 import type { SceneTier } from '../../hooks/useSceneTier'
 import { ArchitecturalMonolith } from './ArchitecturalMonolith'
 import { SceneLighting } from './SceneLighting'
@@ -21,16 +25,28 @@ const DPR_BY_TIER: Record<
 }
 
 /**
- * Keeps camera framing, FOV, and aspect ratio synchronized on viewport
- * resize and orientation changes while preserving desktop framing verbatim.
+ * Keeps camera framing, FOV, aspect ratio, and pinch-zoom synchronized on
+ * viewport resize and orientation changes while preserving desktop framing.
  */
-function ResponsiveCameraRig({
+function HeroSceneRig({
   tier,
 }: {
   readonly tier: Exclude<SceneTier, 'static'>
 }) {
   const get = useThree((state) => state.get)
+  const gl = useThree((state) => state.gl)
   const size = useThree((state) => state.size)
+  const baseZRef = useRef(5.05)
+
+  const gestureRef: RefObject<Touch3DGestureState> = useTouch3DGestures(
+    gl.domElement,
+    {
+      minZoom: 0.72,
+      maxZoom: 1.45,
+      minRotX: -0.65,
+      maxRotX: 0.65,
+    },
+  )
 
   useEffect(() => {
     const cam = get().camera
@@ -40,8 +56,9 @@ function ResponsiveCameraRig({
     const aspect = size.width / safeHeight
 
     if (tier === 'desktop') {
+      baseZRef.current = 5.05
       cam.fov = 35
-      cam.position.set(0, 0.12, 5.05)
+      cam.position.set(0, 0.12, 5.05 * gestureRef.current.zoomFactor)
       cam.aspect = aspect
       cam.lookAt(0, 0.06, 0)
       cam.updateProjectionMatrix()
@@ -57,15 +74,32 @@ function ResponsiveCameraRig({
     const distForWidth =
       targetVisibleWidth / (2 * tanHalfFov * Math.max(aspect, 0.55))
     const targetZ = Math.max(distForHeight, distForWidth)
+    baseZRef.current = targetZ
 
     cam.fov = fov
     cam.aspect = aspect
-    cam.position.set(0, 0.14, targetZ)
+    cam.position.set(0, 0.14, targetZ * gestureRef.current.zoomFactor)
     cam.lookAt(0, 0.06, 0)
     cam.updateProjectionMatrix()
-  }, [get, size.width, size.height, tier])
+  }, [get, size.width, size.height, tier, gestureRef])
 
-  return null
+  useFrame((state, delta) => {
+    const dt = Math.min(delta, 0.05)
+    const damp = 1 - Math.exp(-8 * dt)
+    const targetZ = baseZRef.current * gestureRef.current.zoomFactor
+    state.camera.position.z = THREE.MathUtils.lerp(
+      state.camera.position.z,
+      targetZ,
+      damp,
+    )
+  })
+
+  return (
+    <>
+      <SceneLighting tier={tier} />
+      <ArchitecturalMonolith tier={tier} gestureRef={gestureRef} />
+    </>
+  )
 }
 
 export function HeroCanvas({
@@ -103,9 +137,7 @@ export function HeroCanvas({
         })
       }}
     >
-      <ResponsiveCameraRig tier={tier} />
-      <SceneLighting tier={tier} />
-      <ArchitecturalMonolith tier={tier} />
+      <HeroSceneRig tier={tier} />
     </Canvas>
   )
 }
